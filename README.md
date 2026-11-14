@@ -20,38 +20,66 @@
 
 ## 🗺️ Estado del Proyecto (Roadmap)
 
-### ✅ Completado (Funcionando)
-* **Redirección y Bypass de Conectividad:** Intercepción limpia de peticiones HTTP/HTTPS para desviar los dominios oficiales hacia el entorno local.
-* **Estabilización del Arranque:** Supresión de bloqueos por tiempos de espera agotados (`WeakConnectionScreen`) y temporizadores fatales.
-* **Mockeo del subsistema IAP:** Evasión de fallos críticos en la inicialización de la tienda y pasarela de pagos.
-* **Autenticación Base y Sesión:** Inyección de variables de entorno del cliente (`PoutineManager`) y carga inicial de perfiles de usuario.
+> Indicador de Progreso y Roadmap del Servidor Privado (`direct_server.py`)
 
-### 🟡 Parcialmente Completo (En Pruebas)
-* **Sincronización de Inventarios y Personajes:** Lectura de definiciones masivas (`item_data.json`), aunque con desajustes puntuales en esquemas complejos.
-* **Gestión de Eventos y Sistemas Secundarios:** Interacción básica con menús principales, aunque con excepciones aisladas en callbacks asíncronos (como el módulo de recompensas PvP/Gauntlet).
-* **Acciones de Economía y Sacrificio:** Peticiones de sacrificio de personajes procesándose, pendientes de robustecer el parseo estricto de metadatos (`meta` en formato JSON).
-
-### ❌ Pendiente / Por Desarrollar
-* **Emulación de Combates (PvE / PvP):** Procesamiento de turnos, validación de daño y lógica de batallas en el servidor.
-* **Gestión de Mazmorras y Campañas:** Avance por mapas, desbloqueo de niveles y entrega persistente de recompensas de misiones.
-* **Persistencia Robusta de Base de Estados:** Transición de un archivo de estado plano (`state.json`) a un motor de base de datos relacional ligero (como SQLite) para concurrencia y consistencia.
+## 📊 Progreso General
+`[████░░░░░░] 37%` — Núcleo de red y parches operativos; persistencia, seguridad e inventarios avanzados en desarrollo.
 
 ---
 
-## 💡 Próximos Pasos & Ideas No Contempladas (Bonus)
+## 1. Autenticación, Seguridad y Conectividad
+*Estado General: **65% — Funcional con parches de red, requiriendo hardening de seguridad***
 
-Si buscas expandir la arquitectura del proyecto más allá de simplemente "hacerlo arrancar", considera estas líneas de trabajo futuras:
+- [x] **Parcheo de APK (Red y SSL):** URLs alternativas configuradas; bypass de errores SSL y conexiones débiles (`weakconnection`) implementado.
+- [x] **Endpoint `blackcombPostStart` & Handshake:** Sincronización inicial operativa para cuentas con datos en caché.
+- [ ] **Panel de Administración Local (Noticias del Juego):** Ruta integrada en la UI de noticias para modificar en caliente inventarios, personajes, monedas y configurar equipos enemigos de PvP por niveles. *(80% - En curso)*
+- [ ] **Instalación sin Root (Shizuku):** En fase de investigación para superar las restricciones de *Scoped Storage* en Android 10+. *(50%)*
+- [ ] **Seguridad y Autenticación de Tokens:** Hashes y tokens actuales operan únicamente como textos planos de prueba; pendiente implementar hashing seguro y sesiones cifradas. *(10%)*
+- [ ] **Creación de Cuentas y Auth por Credenciales:** Pendiente modelar el registro desde cero y validación por usuario/contraseña. *(0%)*
 
-1. **Panel de Administración Web (Dashboard):** 
-   * Una interfaz web ligera (integrada en Flask o externa) para modificar en tiempo real las almas, fragmentos, monedas y nivel del usuario conectado sin tener que editar manualmente archivos JSON.
-2. **Proxy de Captura y Replay Automático:**
-   * Desarrollar un script middleware que, ante una petición de un endpoint desconocido que devuelva 500 o 404, consulte de forma inteligente un *dataset* de respuestas genéricas válidas o registre logs detallados para autocompletar JSONs faltantes.
-3. **Persistencia Multi-Usuario (Soporte Multi-Player local):**
-   * Migrar la estructura de `state.json` para soportar múltiples IDs de usuario mediante tokens de sesión únicos, permitiendo probar diferentes estados de cuenta (principiante, *end-game* con todo desbloqueado) sin sobreescribir datos.
-4. **Mockeo de Sincronización Horaria (Time-Travel Debugging):**
-   * Forzar o simular respuestas de tiempo del servidor (`currentClientUtcNow`) para probar eventos especiales temporales, mazmorras semanales o bonificaciones de inicio de sesión que el juego original bloquea por fecha.
+## 2. Middleware y Mapeo de Red
+*Estado General: **80% — Captura de tráfico activa***
 
----
+- [x] **Middleware de Endpoints y Mapeo:** El sistema intercepta peticiones, responde con estructuras comunes esperadas por el cliente y permite mapear rutas mediante bloqueos controlados.
+
+## 3. Capa de Persistencia y Base de Datos
+*Estado General: **30% — Transición en curso***
+
+- [ ] **Migración a SQLite Local:** Transición desde diccionarios estáticos en JSON hacia una base de datos relacional para la persistencia robusta de jugadores y estados. *(30%)*
+- [ ] **Gestión de Sesiones Concurrentes:** Control de múltiples estados de usuario en la base de datos del servidor Flask. *(0%)*
+
+## 4. Inventarios, Persistencia y Activos (Assets)
+*Estado General: **35% — Parcialmente operativo con dependencias de caché***
+
+- [x] **Base de Datos de Entidades:** Registro completo y documentado de IDs de todos los personajes, Eddies e ítems del juego.
+- [ ] **Inventario de Talismanes y Persistencia:** Equipamiento funcional, pendiente de asegurar su persistencia definitiva mediante la base de datos. *(40%)*
+- [ ] **Evolución y Despertar (`Awakening`):** Lógica de evolución activa, faltando consolidar su guardado permanente en inventario. *(40%)*
+- [ ] **Descarga y Proxy de Assets:** Pendiente implementar el servidor de archivos estáticos para enviar y resolver la descarga de assets requeridos por el cliente. *(0%)*
+
+## 5. Modos de Juego (PvE, PvP, Batalla y Clanes)
+*Estado General: **50% — Núcleo funcional con áreas pendientes de registro***
+
+- [x] **Campaña PvE:** Operativa en sus diferentes mundos y dificultades.
+- [x] **Gauntlet:** Batallas encadenadas y gestión de `CachePeriodRewards` completamente funcionales.
+- [ ] **Arena PvP (Configuración de Equipos):** Creación de equipos enemigos, asignación de ítems en defensa y definición de niveles mediante el panel de administración. *(80%)*
+- [ ] **Clanes / Guilds:** Endpoints documentados, sin activación lógica en el servidor. *(20%)*
+- [ ] **Arena PvP (Marcadores y Ranks):** Sin registro activo de victorias, empates, derrotas ni actualización de tablas de posiciones. *(0%)*
+- [ ] **Modo Batalla (Mecánica de Revivir):** Pendiente activar la opción de revivir al caer en combate. *(0%)*
+
+## 6. Gacha, Misiones, Recompensas y Eventos
+*Estado General: **15% — En desarrollo temprano / Faltan análisis***
+
+- [ ] **Libro de Almas (Invocación):** Gacha operativo basado en documentación, con pendiente de refinar tipos de alma específicos (actualmente entrega personajes aleatorios de 4-5★). *(60%)*
+- [ ] **Misiones Diarias y Logros:** Análisis inicial realizado, con pruebas de código pendientes de estabilización. *(20%)*
+- [ ] **Sistema de Recompensas y Drops:** Sin lógica correcta para la entrega dinámica de llaves, fragmentos, talismanes específicos y calaveras. *(10%)*
+- [ ] **Eventos Mensuales:** Completamente inexplorados; aún no se cuenta con documentación ni endpoints identificados relacionados con la rotación de eventos temporales. *(0%)*
+
+## 7. Economía, Tienda, IAP y Sistemas Sociales
+*Estado General: **15% — En fases iniciales de solución***
+
+- [ ] **Corrección de Errores Críticos de IAP:** Errores críticos de pagos in-app resueltos a nivel de cliente/servidor para evitar cuelgues. *(50%)*
+- [ ] **Tienda del Juego e Intercambios:** Sin avances concretos en la agregación dinámica de ítems, sistemas de intercambio o comercio, y desacoplamiento de la pasarela de Google Play. *(10%)*
+- [ ] **Sistema de Troopers:** Endpoint no localizado; componente completamente inexplorado y sin codificar. *(0%)*---
 
 ## ⚠️ Aviso Legal
 Este repositorio tiene fines estrictamente educativos, de investigación y de preservación de software. No está afiliado ni respaldado por Iron Maiden, Roadhouse Interactive ni Nodding Frog.
